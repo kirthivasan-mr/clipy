@@ -287,6 +287,22 @@ describe("listMicrophones", () => {
     expect(mics).toEqual(["MacBook Pro Microphone", "ZoomAudioDevice"]);
   });
 
+  it("treats dshow device names as data even when they contain listing labels", async () => {
+    const listing = [
+      '[dshow @ 1] DirectShow video devices',
+      '[dshow @ 1] "DirectShow audio devices camera"',
+      '[dshow @ 1] DirectShow audio devices',
+      '[dshow @ 1] "DirectShow video devices headset"',
+      '[dshow @ 1]   Alternative name "@device_cm_1"',
+      '[dshow @ 1] "Backup mic (alternative name)" (audio)',
+    ].join("\r\n");
+    const run = fakeRunner({ ffmpeg: { status: 1, stderr: listing } });
+    expect(await listMicrophones("win32", { env, run })).toEqual([
+      "DirectShow video devices headset",
+      "Backup mic (alternative name)",
+    ]);
+  });
+
   it("lists Windows microphones from dshow, new and legacy formats", async () => {
     expect(await listMicrophones("win32", { env, run: fakeRunner({ ffmpeg: { status: 1, stderr: DSHOW_NEW } }) })).toEqual([
       "Microphone Array (Realtek(R) Audio)",
