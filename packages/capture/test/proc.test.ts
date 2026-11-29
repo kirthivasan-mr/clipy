@@ -74,6 +74,13 @@ describe("findExecutable on Windows", () => {
     expect(findExecutable("ffmpeg", "win32", { PATH: dir })).toBe(ffmpeg);
   });
 
+  it("finds ffmpeg in a quoted PATH directory with spaces", () => {
+    const dir = join(tempDir(), "Video Tools");
+    mkdirSync(dir);
+    const binary = stub(dir, "ffmpeg.exe");
+    expect(ffmpegPath("win32", { PATH: `"${dir}"`, PATHEXT: ".exe" })).toBe(binary);
+  });
+
   it("honours PATHEXT and does not double an extension already there", () => {
     const withCmd = tempDir();
     const cmd = stub(withCmd, "tool.CMD");
